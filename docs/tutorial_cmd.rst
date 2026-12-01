@@ -12,11 +12,23 @@ commands, running the full analysis without interruption:
 
 It may be preferable to view your analysis at each step by calling each
 command in turn. After setting up the job file, either as a Matlab .m
-file, .json, or .csv, the **Osprey** job is initialized as follows:
+file or as a .json file (CSV job files are no longer supported), the
+**Osprey** job is initialized as follows:
 
 .. code-block:: matlab
 
    MRSCont = OspreyJob('Path/To/Job/File');
+
+To run without any interactive prompts (e.g. in scripts or on a
+cluster), call ``OspreyJob('Path/To/Job/File', 0, '11')``. This
+overwrites an existing analysis in the output folder without asking.
+
+For BIDS datasets, the job file can be generated and run in one go with
+the BIDS-App style entry point:
+
+.. code-block:: matlab
+
+   OspreyBIDSApp('/data/myStudy', '', 'group', 'run', true);
 
 MRSCont will now contain the options and file locations for your data,
 as specified in the job file. Next, the data can be loaded:

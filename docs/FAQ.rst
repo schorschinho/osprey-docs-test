@@ -37,27 +37,23 @@ data…":**
 
 **Osprey crashes with "Unrecognized function or variable 'spm_vol'":**
 
-   Make sure to add SPM12 to the MATLAB path (see `system
+   Make sure SPM12 is installed (see `system
    requirements <https://schorschinho.github.io/osprey/getting-started.html#system-requirements>`__).
-   You can also write a startup.m script with the following lines and
-   add this to your MATLAB folder. This will automatically set the path
-   right during the MATLAB startup.
-
-::
-
-   addpath(genpath('/Users/Documents/GitHub/osprey'));
-   addpath('/Users/Documents/GitHub/spm12');
+   Osprey automatically adds SPM12 to the MATLAB path if it is installed
+   next to the ``osprey`` folder or inside your default ``userpath``
+   folder. If it is installed elsewhere, run
+   ``osp_set_spm_path('/path/to/spm12')`` once -- Osprey will remember
+   this location and add it automatically in every future MATLAB
+   session, so you no longer need a custom ``startup.m`` script.
 
 **Osprey crashes with "Unrecognized function or variable 'osp_platform'":**
 
-   Make sure to add SPM12 to the MATLAB path (see `system
+   Make sure SPM12 is installed (see `system
    requirements <https://schorschinho.github.io/osprey/getting-started.html#system-requirements>`__).
-   You can also write a ``startup.m`` script with the following lines and
-   add this to your MATLAB folder. This will automatically set the path
-   right during the MATLAB startup:
-
-::
-
-   addpath(genpath('/Users/Documents/GitHub/osprey'));
-   addpath('/Users/Documents/GitHub/spm12');
+   Osprey automatically adds SPM12 to the MATLAB path if it is installed
+   next to the ``osprey`` folder or inside your default ``userpath``
+   folder. If it is installed elsewhere, run
+   ``osp_set_spm_path('/path/to/spm12')`` once -- Osprey will remember
+   this location and add it automatically in every future MATLAB
+   session, so you no longer need a custom ``startup.m`` script.
 

@@ -92,6 +92,7 @@ Table of Contents
    tutorial_cmd
    outputs
    helpers
+   testing
    FAQ
 
 

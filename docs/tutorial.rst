@@ -12,7 +12,7 @@ images, and derive quantitative metabolite estimates.
 .. note::
 
    In this documentation chapter, we will use the ``jobTwix.m`` job file
-   in the ``exampledata/twix/`` directory of the `Osprey
+   in the ``exampledata/twix/UnEdited/`` directory of the `Osprey
    repository <https://github.com/schorschinho/osprey>`__.
 
 Starting Osprey
@@ -35,8 +35,14 @@ processing modules. Once the startup is complete, you will see the
 Loading a job file
 ------------------
 
-Click the ``Load Job file`` button, navigate to the ``exampledata/twix``
+Click the ``Load Job file`` button, navigate to the ``exampledata/twix/UnEdited``
 directory, and add the file ``jobTwix.m`` to the right column:
+
+.. tip::
+
+   The start screen also has a **Create Job** button that opens the
+   job builder app (``CreateOspreyJob``) to create a new job file
+   interactively (see the job file chapter).
 
 .. figure:: img/04-osprey-select-job-file.png
 

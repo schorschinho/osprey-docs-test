@@ -103,14 +103,29 @@ the download link.
    Make sure that the SPM12 and Osprey folders are in the same
    directory.
 
--  Add the ``spm12`` folder to your MATLAB path, but **without**
-   subfolders.
+-  If the ``spm12`` folder lives next to the ``osprey`` folder (as shown
+   above) or inside your default MATLAB ``userpath`` folder, Osprey will
+   automatically find it and add it to the MATLAB path (**without**
+   subfolders) every time you start a new session -- no manual
+   ``addpath`` call required.
+
+-  If you installed SPM12 somewhere else, register its location with
+   Osprey once by running:
+
+   .. code-block:: matlab
+
+      osp_set_spm_path('C:\path\to\spm12');
+
+   This stores the location as a persistent MATLAB preference, so
+   Osprey will keep finding SPM12 automatically in all future MATLAB
+   sessions.
 
 .. warning::
 
    During testing, we have found that adding SPM subfolders to the
-   MATLAB path can cause functions to fail. Add the top-level directory
-   to your path, but not subfolders.
+   MATLAB path can cause functions to fail. Osprey's automatic path
+   setup (and ``osp_set_spm_path``) only adds the top-level ``spm12``
+   directory, not its subfolders.
 
 GUI Toolboxes
 ~~~~~~~~~~~~~
@@ -167,42 +182,63 @@ initiative <https://github.com/bids-standard/bids-starter-kit/wiki/The-BIDS-fold
        └── ses-01
            └── anat
 
-An example adaptation of this hierarchy for Philips MRS data could look
-like this:
+MRS data are stored in the ``mrs`` folder, following the `BIDS-MRS
+naming conventions <https://bids-specification.readthedocs.io/en/stable/modality-specific-files/magnetic-resonance-spectroscopy.html>`__:
+``sub-<label>[_ses-<label>][_acq-<label>][_inv-<label>]_<suffix>``,
+where the suffix is ``svs`` for (water-suppressed) single-voxel
+metabolite data, ``mrsref`` for water reference data, and ``unloc`` for
+unlocalized data. Each file can be accompanied by a JSON sidecar with
+acquisition parameters such as ``EchoTime``. An example adaptation of
+this hierarchy for Philips MEGA-PRESS data with a separate short-TE water
+scan (this is the layout of ``exampledata/sdat/MEGA`` in the **Osprey**
+repository) looks like this:
 
 ::
 
    myProject/
+   ├── dataset_description.json
+   ├── participants.tsv
    ├── sub-01
    │   └── ses-01
    │       ├── anat
-   │       │   └── sub-01_T1w.nii
+   │       │   └── sub-01_ses-01_T1w.nii.gz
    │       └── mrs
-   │           ├── sub-01_mega-press_act
-   │           │   ├── sub-01_mega-press_act.sdat
-   │           │   └── sub-01_mega-press_act.spar
-   │           ├── sub-01_mega-press_ref
-   │           │   ├── sub-01_mega-press_ref.sdat
-   │           │   └── sub-01_mega-press_ref.spar
-   │           └── sub-01_press-water
-   │               ├── sub-01_press-water_act.sdat
-   │               └── sub-01_press-water_act.spar
+   │           ├── sub-01_ses-01_acq-megapress_svs.sdat
+   │           ├── sub-01_ses-01_acq-megapress_svs.spar
+   │           ├── sub-01_ses-01_acq-megapress_svs.json
+   │           ├── sub-01_ses-01_acq-megapress_mrsref.sdat
+   │           ├── sub-01_ses-01_acq-megapress_mrsref.spar
+   │           ├── sub-01_ses-01_acq-megapress_mrsref.json
+   │           ├── sub-01_ses-01_acq-shortTE_mrsref.sdat
+   │           ├── sub-01_ses-01_acq-shortTE_mrsref.spar
+   │           └── sub-01_ses-01_acq-shortTE_mrsref.json
    ├── sub-02
    │   └── ses-01
    │       ├── anat
-   │       │   └── sub-02_T1w.nii
+   │       │   └── sub-02_ses-01_T1w.nii.gz
    │       └── mrs
-   │           ├── sub-02_mega-press_act
-   │           │   ├── sub-02_mega-press_act.sdat
-   │           │   └── sub-02_mega-press_act.spar
-   │           ├── sub-02_mega-press_ref
-   │           │   ├── sub-02_mega-press_ref.sdat
-   │           │   └── sub-02_mega-press_ref.spar
-   │           └── sub-02_press-water
-   │               ├── sub-02_press-water_act.sdat
-   │               └── sub-02_press-water_act.spar
+   │           ├── sub-02_ses-01_acq-megapress_svs.sdat
+   │           ├── ...
    ...
-   ...
+
+Metabolite-nulled (macromolecule) data are marked with the ``inv-``
+entity, e.g. ``sub-01_ses-01_acq-press_inv-600_svs.SDAT`` with its
+reference ``sub-01_ses-01_acq-press_inv-600_mrsref.SDAT`` (see
+``exampledata/sdat/UnEdited_with_MM_data``).
+
+.. note::
+
+   Strictly, BIDS-MRS requires raw MRS data in the NIfTI-MRS format
+   (``.nii.gz``), with vendor raw data kept in ``sourcedata/``. **Osprey**
+   reads both: you can use the BIDS names shown above for vendor formats
+   (SDAT/SPAR, TWIX ``.dat``, GE P-files, ...), as the **Osprey** example
+   data do, or convert your data to NIfTI-MRS (e.g. with
+   `spec2nii <https://github.com/wtclarke/spec2nii>`__). A BIDS validator
+   will flag the non-NIfTI file extensions.
+
+Data organized like this can be turned into an **Osprey** job
+automatically with the job builder or the BIDS-App style command line
+(see :ref:`bids-datasets`).
 
 While adhering to the BIDS standard is strongly recommended, it is by no
 means binding for most file formats. You can, for example, keep Siemens
