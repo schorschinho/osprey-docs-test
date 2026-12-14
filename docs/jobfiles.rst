@@ -1057,7 +1057,10 @@ csv file containing group variables, and possible correlation measures. This inf
 
 For BIDS datasets, the stat file can be generated from ``participants.tsv``
 (numeric columns plus a ``group`` column) with
-``osp_bids2job(bidsDir, 'statFile', 'stat.csv')`` (see :ref:`bids-datasets`).
+``osp_bids2job(bidsDir, 'statFile', 'stat.csv')``,
+``OspreyBIDSApp(..., 'statFile', 'on')`` or the *Create stat.csv* option
+of the app's BIDS import (see :ref:`bids-datasets`). It is never created
+automatically.
 
 Specifying the output folder
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1240,14 +1243,44 @@ and session and assigns every file a role:
 -  ``anat/*_T1w.nii[.gz]`` is the structural image.
 
 Vendor formats (``.sdat``/``.spar``, ``.dat``, ``.7``, ``.rda``, ...)
-named this way are recognized just like NIfTI-MRS files. If there are
-several water references and none is marked as short-TE water, the one
-with the shortest ``EchoTime`` in its JSON sidecar is used as short-TE
-water. Different acquisitions in a session, such as PRESS and MEGA-PRESS,
-become separate datasets. Data stored in sub-folders, such as
-``mrs/sub-01_press/`` with an ``.sdat`` file, or DICOM folders, are
-supported too. If ``participants.tsv`` exists, a statistics file for
-``file_stat`` can be generated from it.
+named this way are recognized just like NIfTI-MRS files. Data stored in
+sub-folders, such as ``mrs/sub-01_press/`` with an ``.sdat`` file, or
+DICOM folders, are supported too.
+
+**Datasets and jobs.** Every metabolite scan becomes one dataset. Water
+references, short-TE water and MM scans are attached to the metabolite
+scans whose BIDS entities they match. An entity that a reference does
+not set matches any value. For example:
+
+-  ``voi-pcc_echo-2_mrsref`` belongs to ``voi-pcc_echo-2_svs``.
+-  ``voi-pcc_mrsref`` belongs to both echoes of ``voi-pcc``.
+-  ``acq-shortTE_mrsref`` belongs to every scan of the session.
+
+``OspreyBIDSApp`` creates one job per acquisition. Different ``acq-``
+labels (such as PRESS and MEGA-PRESS) and different echo times
+(``echo-1``, ``echo-2``) are never mixed in one job, because they need
+different basis sets. Different regions (``voi-``) and runs (``run-``)
+of one acquisition are datasets of the same job. For example, a study
+with two echo times in four regions per session gives two jobs, each
+with four datasets per session that share the session's T1w image.
+``OspreyBIDSApp`` warns if the ``EchoTime`` values in the JSON sidecars
+of one job differ.
+
+**Short-TE water.** If no file is marked as short-TE water, the matching
+water reference with the shortest ``EchoTime`` in its JSON sidecar is
+used as short-TE water (``files_w``). It can also come from another
+``echo-`` of the same region, and it is only used if its echo time is
+shorter than that of the scan's own water reference. In the example
+above, the ``echo-2`` datasets get the ``echo-1`` water reference as
+short-TE water, and the ``echo-1`` datasets get none. To switch this
+off, pass ``'shortTEWater', 'off'`` to ``osp_bids2job`` or
+``OspreyBIDSApp``.
+
+**Statistics file.** If ``participants.tsv`` exists, a statistics file
+for ``file_stat`` can be generated from it. This file is not part of
+BIDS, so it is only created on request: tick *Create stat.csv from
+participants.tsv* in the import dialog, or pass ``'statFile', 'on'`` to
+``OspreyBIDSApp``.
 
 In the app, use **Import BIDS…** and select the datasets you want to use.
 On the command line, or in a compiled or containerized setting, use the
@@ -1261,6 +1294,9 @@ BIDS-App style entry point:
   % one job per participant, custom options from a (partial) JSON job file, and run Osprey
   OspreyBIDSApp('/data/myStudy', '/data/myStudy/derivatives/osprey', 'participant', ...
                 'participant_label', {'01', '02'}, 'config', 'myOptions.json', 'run', true);
+
+  % one job per echo time, with a statistics file from participants.tsv
+  OspreyBIDSApp('/data/myStudy', '', 'group', 'statFile', 'on');
 
 All example datasets in the ``exampledata`` folder of the **Osprey**
 repository with shipped data (``nifti-mrs``, ``sdat/UnEdited``,

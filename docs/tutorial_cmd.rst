@@ -30,6 +30,11 @@ the BIDS-App style entry point:
 
    OspreyBIDSApp('/data/myStudy', '', 'group', 'run', true);
 
+This creates one job per acquisition and echo time (regions and runs of
+one acquisition share a job). See *BIDS datasets* in the job file
+chapter for how files are paired and for the ``'shortTEWater'`` and
+``'statFile'`` options.
+
 MRSCont will now contain the options and file locations for your data,
 as specified in the job file. Next, the data can be loaded:
 
