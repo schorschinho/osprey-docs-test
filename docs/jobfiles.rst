@@ -688,8 +688,19 @@ unedited + MM data  as above, plus two ``..._MMexp.json`` entries; ``mm``:
                     ``4Step_Spline_invivo_MM_invivo_Reg_Optim_Full.json``
 MEGA (GABA)         ``3Step_Spline_invivo_MEGA-PRESS-GABA-off_...json``, ``...-GABA-diff1_...json``
 MEGA (Lac)          ``3Step_Spline_invivo_MEGA-PRESS-Lac-off_...json``, ``...-Lac-diff1_...json``
+MEGA (GSH)         ``3Step_Spline_invivo_MEGA-PRESS-GSH-off_...json``, ``...-GSH-diff1_...json``
 HERMES / HERCULES   ``..._HERMES-sum/diff1/diff2_...json`` / ``..._HERCULES-sum/diff1/diff2_...json``
 ==================  ===============================================================================
+
+For HERMES and HERCULES, the ``diff1`` and ``diff2`` procedures (and the MEGA
+``-diff1`` procedures) use an edit-specific macromolecule/lipid definition
+(``MMLip-GABA-diff.json`` for GABA-edited and ``MMLip-GSH-diff.json`` for
+GSH-edited difference spectra) and a wider baseline knot spacing in the last
+modeling step, which prevents unnecessary baseline bending. HERCULES also
+provides a ``3Step_Spline_invivo_HERCULES-A_...json`` procedure for the
+edit-off-off (``A``) sub-spectrum. It is not part of the defaults, but can be
+added as a fourth entry of ``opts.fit.ModelProcedure.metab`` (after ``sum``,
+before ``diff1``); see ``exampledata/twix/HERCULES/jobTwix_HERCULES_withA_Example.m``.
 
 The water spectra (``ref``, ``w``) use ``1Step_water.json`` by default.
 If a model procedure in the job file cannot be found (for example because
